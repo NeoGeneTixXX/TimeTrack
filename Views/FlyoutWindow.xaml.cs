@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using TimeTrack.Models;
@@ -34,7 +37,19 @@ namespace TimeTrack.Views
         /// <summary>„Immer im Vordergrund“: bleibt offen, auch nach Aktionen und bei Fokusverlust.</summary>
         static bool Pinned => T.Settings.AlwaysOnTop;
 
-        void Done() { if (!Pinned) Hide(); }
+        /// <summary>Hochgezählt bei jedem Öffnen/Schließen – bricht ein verzögertes Ausblenden ab.</summary>
+        int _hideSeq;
+
+        /// <summary>Nach einer Aktion schließen – erst nach dem Wechsel-Effekt, dann weich ausblenden.</summary>
+        async void Done()
+        {
+            if (Pinned) return;
+            var seq = ++_hideSeq;
+            await Task.Delay(650);
+            if (seq != _hideSeq || !IsVisible) return;
+            Animate(Root, OpacityProperty, null, 0, 160, (_, _) => { if (seq == _hideSeq) Hide(); });
+            Animate(RootShift, TranslateTransform.YProperty, null, 8, 160);
+        }
 
         public bool IsCompact { get; private set; }
         public DateTime CompactSince { get; private set; }
@@ -51,6 +66,8 @@ namespace TimeTrack.Views
                 Footer.Visibility = RunningButtons.Visibility = v;
             RunningCard.Margin = IdleCard.Margin = on ? new Thickness(10) : new Thickness(12, 0, 12, 10);
             RunningCard.ToolTip = IdleCard.ToolTip = on ? "Klicken zum Aufklappen" : null;
+            if (IsVisible) PlayCompact(on);
+            UpdateOpacity();
         }
 
         public FlyoutWindow()
@@ -80,8 +97,10 @@ namespace TimeTrack.Views
             IsVisibleChanged += (_, _) =>
             {
                 if (IsVisible) _clock.Start();
-                else { _clock.Stop(); _wasActive = false; Hidden?.Invoke(); }
+                else { _clock.Stop(); _wasActive = false; _hideSeq++; Hidden?.Invoke(); }
             };
+            MouseEnter += (_, _) => UpdateOpacity();
+            MouseLeave += (_, _) => UpdateOpacity();
             SizeChanged += (_, _) => { if (IsVisible) Reposition(); };
             PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Hide(); };
             T.Changed += () => { if (IsVisible) Refresh(); };
@@ -89,14 +108,93 @@ namespace TimeTrack.Views
 
         public void ShowAtTray(bool focusSearch)
         {
+            _hideSeq++; // verzögertes Ausblenden abbrechen
+            bool opening = !IsVisible || Root.Opacity < 1;
             SearchBox.Text = "";
             Refresh();
             if (!IsVisible) Show();
             UpdateLayout();
             Reposition();
+            if (opening) PlayOpen();
             Activate();
             SetCompact(!IsActive); // z. B. beim Autostart ohne Fokus
             if (focusSearch) SearchBox.Focus();
+        }
+
+        // ---------- Transparenz ----------
+
+        /// <summary>Vorschau aus den Einstellungen; null = gespeicherter Wert.</summary>
+        double? _previewOpacity;
+        double _opacityTarget = 1;
+
+        public void PreviewOpacity(double? opacity)
+        {
+            _previewOpacity = opacity;
+            UpdateOpacity();
+        }
+
+        /// <summary>Angeheftet ohne Fokus: eingestellte Deckkraft; Maus darüber oder aufgeklappt: voll sichtbar.</summary>
+        void UpdateOpacity()
+        {
+            var faded = Math.Clamp(_previewOpacity ?? T.Settings.FlyoutOpacity, 0.4, 1);
+            var target = IsCompact && !IsMouseOver ? faded : 1;
+            if (Math.Abs(target - _opacityTarget) < 0.001) return;
+            _opacityTarget = target;
+            Animate(this, OpacityProperty, null, target, 250);
+        }
+
+        // ---------- Effekte ----------
+
+        static readonly IEasingFunction Ease = Frozen(new CubicEase { EasingMode = EasingMode.EaseOut });
+
+        static IEasingFunction Frozen(CubicEase e) { e.Freeze(); return e; }
+
+        static void Animate(IAnimatable target, DependencyProperty property, double? from, double to, int ms, EventHandler? completed = null)
+        {
+            var a = new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = Ease };
+            if (from != null) a.From = from;
+            if (completed != null) a.Completed += completed;
+            target.BeginAnimation(property, a);
+        }
+
+        /// <summary>Öffnen: weich einblenden und leicht nach oben gleiten.</summary>
+        void PlayOpen()
+        {
+            Animate(Root, OpacityProperty, 0, 1, 220);
+            Animate(RootShift, TranslateTransform.YProperty, 14, 0, 300);
+        }
+
+        /// <summary>Aufklappen: die übrigen Bereiche blenden ein; Einklappen: die Karte blendet kurz auf.</summary>
+        void PlayCompact(bool on)
+        {
+            if (on)
+            {
+                Animate(RunningCard.IsVisible ? RunningCard : IdleCard, OpacityProperty, 0.3, 1, 260);
+                return;
+            }
+            foreach (var el in new UIElement[] { HeaderRow, NewPanel, ListHeader, ListScroll, Footer, RunningButtons })
+                Animate(el, OpacityProperty, 0, 1, 280);
+        }
+
+        /// <summary>Auftragswechsel: neuer Titel gleitet von unten herein, der alte nach oben hinaus, Uhr pulsiert, Karte leuchtet auf.</summary>
+        void PlaySwitch(bool ghost)
+        {
+            Animate(TitlePanel, OpacityProperty, 0, 1, 260);
+            Animate(TitleShift, TranslateTransform.YProperty, 18, 0, 340);
+            if (ghost)
+            {
+                Animate(GhostPanel, OpacityProperty, 1, 0, 220);
+                Animate(GhostShift, TranslateTransform.YProperty, 0, -18, 260);
+            }
+
+            var pulse = new DoubleAnimation(1, 1.08, TimeSpan.FromMilliseconds(150)) { AutoReverse = true, EasingFunction = Ease };
+            ClockScale.BeginAnimation(ScaleTransform.ScaleXProperty, pulse);
+            ClockScale.BeginAnimation(ScaleTransform.ScaleYProperty, pulse);
+
+            var flash = new DoubleAnimationUsingKeyFrames();
+            flash.KeyFrames.Add(new EasingDoubleKeyFrame(0.35, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90))));
+            flash.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(650)), Ease));
+            Flash.BeginAnimation(OpacityProperty, flash);
         }
 
         [DllImport("user32.dll")]
@@ -138,12 +236,21 @@ namespace TimeTrack.Views
             IdleCard.Visibility = r == null ? Visibility.Visible : Visibility.Collapsed;
             if (r != null)
             {
+                // Anderer Auftrag, während das Popup offen ist → Wechsel-Effekt (alter Titel als Ghost)
+                var key = r.Comment + "\n" + r.Activity;
+                bool switched = IsVisible && key != _shownKey;
+                bool ghost = switched && _shownKey != null;
+                GhostTitle.Text = ghost ? RunningTitle.Text : "";
+                GhostActivity.Text = ghost ? RunningActivity.Text : "";
+                _shownKey = key;
                 RunningTitle.Text = string.IsNullOrWhiteSpace(r.Comment) ? TaskItem.ShortActivity(r.Activity) : r.Comment;
                 RunningActivity.Text = r.Activity;
                 SearchBox.Tag = "Wechseln zu … (Auftrag suchen oder neu)";
+                if (switched) PlaySwitch(ghost);
             }
             else
             {
+                _shownKey = null;
                 SearchBox.Tag = "Auftrag / Kommentar suchen oder neu, z. B. MV-012345";
                 bool closed = T.IsDayClosed(now);
                 var last = T.Data.LastTask;
@@ -175,7 +282,11 @@ namespace TimeTrack.Views
 
             RefreshList();
             UpdateLive();
+            UpdateOpacity(); // Einstellungen können sich geändert haben
         }
+
+        /// <summary>Zuletzt angezeigter laufender Auftrag (Kommentar + Tätigkeit); null = kein Timer.</summary>
+        string? _shownKey;
 
         void RefreshList()
         {

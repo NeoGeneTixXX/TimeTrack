@@ -73,6 +73,8 @@ namespace TimeTrack.Models
         public bool Autostart { get; set; } = true;
         /// <summary>Popup bleibt offen und im Vordergrund (schließt nicht bei Fokusverlust).</summary>
         public bool AlwaysOnTop { get; set; }
+        /// <summary>Deckkraft des angehefteten Popups ohne Fokus (0,4–1); mit Maus darüber wieder voll sichtbar.</summary>
+        public double FlyoutOpacity { get; set; } = 1;
         /// <summary>Mit Strg verschobenes Popup: linke Kante und Unterkante (DIP); null = unten rechts am Tray.</summary>
         public double? FlyoutLeft { get; set; }
         public double? FlyoutBottom { get; set; }

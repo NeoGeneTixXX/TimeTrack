@@ -66,6 +66,8 @@ namespace TimeTrack.Views
             ThemeDark.IsChecked = s.Theme == ThemeMode.Dark;
             AutostartBox.IsChecked = s.Autostart;
             AlwaysOnTopBox.IsChecked = s.AlwaysOnTop;
+            OpacitySlider.Value = Math.Round(s.FlyoutOpacity * 100);
+            OpacityText.Text = $"{OpacitySlider.Value:0} %";
 
             ReminderBox.Text = s.ReminderMinutes.ToString();
             WorkStartBox.Text = s.WorkStart.ToString(@"hh\:mm");
@@ -86,8 +88,19 @@ namespace TimeTrack.Views
             ActivitiesBox.Text = string.Join(Environment.NewLine, App.Tracker.Data.Activities);
 
             DataPath.Text = "Daten: " + Tracker.DataDir;
-            // Abbrechen: Design-Vorschau zurücknehmen
-            Closed += (_, _) => { if (!_saved) ThemeManager.Apply(_originalTheme, _originalColors); };
+            // Abbrechen: Design- und Deckkraft-Vorschau zurücknehmen
+            Closed += (_, _) =>
+            {
+                if (!_saved) ThemeManager.Apply(_originalTheme, _originalColors);
+                App.Current.PreviewFlyoutOpacity(null);
+            };
+        }
+
+        void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsLoaded) return;
+            OpacityText.Text = $"{e.NewValue:0} %";
+            App.Current.PreviewFlyoutOpacity(e.NewValue / 100); // Vorschau am angehefteten Popup
         }
 
         ThemeMode SelectedTheme =>
@@ -184,6 +197,7 @@ namespace TimeTrack.Views
             s.Theme = SelectedTheme;
             s.Colors = _colors.Clone();
             s.Autostart = AutostartBox.IsChecked == true;
+            s.FlyoutOpacity = OpacitySlider.Value / 100;
             s.ReminderMinutes = rem;
             s.WorkStart = ws;
             s.WorkEnd = we;

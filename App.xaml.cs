@@ -182,6 +182,9 @@ namespace TimeTrack
             else _flyout?.Hide();
         }
 
+        /// <summary>Deckkraft-Vorschau aus den Einstellungen; null = gespeicherter Wert.</summary>
+        public void PreviewFlyoutOpacity(double? opacity) => _flyout?.PreviewOpacity(opacity);
+
         /// <summary>Mit Strg verschobenes Popup wieder unten rechts am Tray anzeigen.</summary>
         void ResetFlyoutPosition()
         {

@@ -6,7 +6,10 @@
         ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
-    <Border Margin="10" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="10">
+    <Border x:Name="Root" Margin="10" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="10">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="RootShift"/>
+        </Border.RenderTransform>
         <Border.Effect>
             <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.28" Direction="270"/>
         </Border.Effect>
@@ -38,15 +41,37 @@
 
             <!-- Läuft -->
             <Border Grid.Row="1" x:Name="RunningCard" Margin="12,0,12,10" Padding="14,12" CornerRadius="8" Background="{DynamicResource AcBg}">
+                <Grid>
+                <!-- Aufleuchten beim Wechsel (hinter dem Inhalt, deckt auch das Padding ab) -->
+                <Border x:Name="Flash" Margin="-14,-12" CornerRadius="8" Background="{DynamicResource Ac}" Opacity="0" IsHitTestVisible="False"/>
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="RunningDot" Width="8" Height="8" Fill="{DynamicResource Run}" VerticalAlignment="Center"/>
                         <TextBlock x:Name="RunningSince" Margin="6,0,0,0" FontSize="11.5" Foreground="{DynamicResource AcTx}"/>
                     </StackPanel>
-                    <TextBlock x:Name="RunningTitle" Margin="0,5,0,0" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AcTx}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="RunningActivity" FontSize="11.5" Foreground="{DynamicResource AcTx}" Opacity="0.85" TextTrimming="CharacterEllipsis"/>
+                    <!-- Titel: beim Wechsel gleitet der neue von unten herein, der alte (Ghost) nach oben hinaus -->
+                    <Grid Margin="0,5,0,0" ClipToBounds="True">
+                        <StackPanel x:Name="TitlePanel">
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform x:Name="TitleShift"/>
+                            </StackPanel.RenderTransform>
+                            <TextBlock x:Name="RunningTitle" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AcTx}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="RunningActivity" FontSize="11.5" Foreground="{DynamicResource AcTx}" Opacity="0.85" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <StackPanel x:Name="GhostPanel" Opacity="0" IsHitTestVisible="False">
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform x:Name="GhostShift"/>
+                            </StackPanel.RenderTransform>
+                            <TextBlock x:Name="GhostTitle" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AcTx}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="GhostActivity" FontSize="11.5" Foreground="{DynamicResource AcTx}" Opacity="0.85" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
                     <TextBlock x:Name="RunningClock" FontFamily="{StaticResource MonoFont}" FontSize="26" FontWeight="SemiBold"
-                               Foreground="{DynamicResource AcTx}" Margin="0,6,0,0"/>
+                               Foreground="{DynamicResource AcTx}" Margin="0,6,0,0" HorizontalAlignment="Left" RenderTransformOrigin="0,0.5">
+                        <TextBlock.RenderTransform>
+                            <ScaleTransform x:Name="ClockScale"/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
                     <Grid x:Name="RunningButtons" Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -67,6 +92,7 @@
                             </Button>
                     </Grid>
                 </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Kein Timer -->
