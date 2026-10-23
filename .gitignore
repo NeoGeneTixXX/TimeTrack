@@ -1,0 +1,17 @@
+# Build
+bin/
+obj/
+publish/
+Releases/
+*.user
+*.suo
+.vs/
+.vscode/
+*.nupkg
+
+# Lokale Daten / Logs
+logs/
+*.log
+
+# Lokale .NET-Tools (z. B. vpk zum Testen)
+.tools/

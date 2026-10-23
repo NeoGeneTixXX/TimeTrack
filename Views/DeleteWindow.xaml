@@ -1,0 +1,44 @@
+<Window x:Class="TimeTrack.Views.DeleteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Eintrag löschen" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{StaticResource AppWindow}" Icon="/Assets/TimeTrack.ico">
+    <StackPanel Margin="20,16,20,18">
+        <TextBlock Text="Eintrag löschen" Style="{StaticResource Text}" FontSize="16" FontWeight="SemiBold"/>
+        <Border Background="{DynamicResource Sub}" CornerRadius="8" Padding="12,9" Margin="0,10,0,0">
+            <StackPanel>
+                <TextBlock x:Name="EntryTitle" Style="{StaticResource Text}" FontWeight="SemiBold"/>
+                <TextBlock x:Name="EntrySub" Style="{StaticResource Small}"/>
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="Question" Style="{StaticResource Text}" TextWrapping="Wrap" Margin="0,12,0,8"/>
+        <StackPanel x:Name="Options">
+            <Button x:Name="PrevButton" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="Prev_Click" Padding="12,7">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74A;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="PrevText" MaxWidth="330" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="NextButton" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="Next_Click" Padding="12,7">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74B;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="NextText" MaxWidth="330" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="OtherButton" Margin="0,0,0,6" Click="Other_Click" Padding="12,7">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                    <TextBlock Text="Anderen Auftrag für diese Zeit eintragen"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="DropButton" Margin="0,0,0,6" Click="Drop_Click" Padding="12,7">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="DropText"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <Button Content="Abbrechen" IsCancel="True" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+    </StackPanel>
+</Window>

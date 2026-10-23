@@ -1,0 +1,39 @@
+# Baut bei jedem Tag vX.Y.Z ein Velopack-Release und veröffentlicht es auf GitHub.
+# Installierte Programme finden es beim nächsten Update-Check (Start + alle 4 Stunden).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Version aus der .csproj lesen
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content TimeTrack.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} passt nicht zur Version $v in TimeTrack.csproj" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Veröffentlichen (self-contained)
+        run: dotnet publish TimeTrack.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Velopack-Paket erstellen und hochladen
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }}
+          vpk pack --packId TimeTrack --packVersion ${{ steps.version.outputs.version }} --packDir publish --mainExe TimeTrack.exe --packTitle TimeTrack --icon Assets/TimeTrack.ico
+          vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --publish --releaseName "TimeTrack ${{ steps.version.outputs.version }}" --tag v${{ steps.version.outputs.version }}

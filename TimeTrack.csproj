@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Assets\TimeTrack.ico</ApplicationIcon>
+    <AssemblyName>TimeTrack</AssemblyName>
+    <RootNamespace>TimeTrack</RootNamespace>
+    <!-- Eigene Main (Program.cs): Velopack muss vor WPF starten -->
+    <StartupObject>TimeTrack.Program</StartupObject>
+    <Version>1.0.0</Version>
+    <Product>TimeTrack</Product>
+    <Description>Zeiterfassung auf Aufträge im Tray</Description>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\TimeTrack.ico" />
+    <Resource Include="Assets\TimeTrack-256.png" />
+    <None Remove="tools\**" />
+    <Compile Remove="publish\**" />
+    <None Remove="publish\**" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,201 @@
+<Window x:Class="TimeTrack.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TimeTrack – Einstellungen" Width="560" Height="780" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}" Icon="/Assets/TimeTrack.ico">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,16,20,16">
+
+                <TextBlock Text="Allgemein" Style="{StaticResource Text}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Border Style="{StaticResource CardBorder}" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="Name für die Kapa-Planung" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                        <Border Background="{DynamicResource Sub}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="6" Padding="9,6">
+                            <Grid>
+                                <TextBlock x:Name="NameText" Style="{StaticResource Text}"/>
+                                <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{DynamicResource Tx3}"
+                                           HorizontalAlignment="Right" ToolTip="Wird aus der Windows-Anmeldung übernommen"/>
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="NameHint" Style="{StaticResource Small}" Margin="0,4,0,0"/>
+
+                        <TextBlock Text="Design" Style="{StaticResource Small}" Margin="0,12,0,4"/>
+                        <Border Background="{DynamicResource Sub}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="ThemeSystem" Content="System" GroupName="theme" Style="{StaticResource Segment}" Checked="Theme_Checked"/>
+                                <RadioButton x:Name="ThemeLight" Content="Hell" GroupName="theme" Style="{StaticResource Segment}" Checked="Theme_Checked"/>
+                                <RadioButton x:Name="ThemeDark" Content="Dunkel" GroupName="theme" Style="{StaticResource Segment}" Checked="Theme_Checked"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Farben" Style="{StaticResource Small}" Margin="0,12,0,4"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="70"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Akzent" Style="{StaticResource Text}" VerticalAlignment="Top" Margin="0,5,0,0"
+                                       ToolTip="Buttons, Timer-Karte, Fortschrittsbalken"/>
+                            <WrapPanel Grid.Column="1" x:Name="AccentPanel"/>
+                            <TextBlock Grid.Row="1" Text="Läuft" Style="{StaticResource Text}" VerticalAlignment="Top" Margin="0,5,0,0"
+                                       ToolTip="Statuspunkt „läuft“ – im Popup und im Tray-Icon"/>
+                            <WrapPanel Grid.Row="1" Grid.Column="1" x:Name="RunningPanel"/>
+                            <TextBlock Grid.Row="2" Text="Hinweis" Style="{StaticResource Text}" VerticalAlignment="Top" Margin="0,5,0,0"
+                                       ToolTip="„Noch nicht gestartet“-Karte und Punkt im Tray-Icon"/>
+                            <WrapPanel Grid.Row="2" Grid.Column="1" x:Name="WarningPanel"/>
+                        </Grid>
+
+                        <CheckBox x:Name="AutostartBox" Content="Mit Windows starten" Margin="0,14,0,0"/>
+                        <CheckBox x:Name="AlwaysOnTopBox" Content="Popup immer im Vordergrund" Margin="0,8,0,0"
+                                  ToolTip="Das Popup unten rechts bleibt offen, auch wenn ein anderes Fenster aktiv ist"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Erinnerung" Style="{StaticResource Text}" FontSize="15" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <Border Style="{StaticResource CardBorder}" Padding="16,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Erinnern nach (min)" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="ReminderBox" Tag="15"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Arbeitszeit von" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="WorkStartBox" Tag="07:00"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="bis" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="WorkEndBox" Tag="17:00"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Arbeitstage" Style="{StaticResource Small}" Margin="0,12,0,6"/>
+                        <WrapPanel x:Name="DaysPanel"/>
+                        <CheckBox x:Name="SoundBox" Content="Ton bei Erinnerung" Margin="0,12,0,0"/>
+                        <TextBlock Text="Feste Pausen (werden täglich automatisch abgezogen)" Style="{StaticResource Small}" Margin="0,12,0,4"/>
+                        <TextBox x:Name="BreaksBox" Tag="09:00-09:15, 12:00-12:30"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Regelmäßige Termine" Style="{StaticResource Text}" FontSize="15" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <Border Style="{StaticResource CardBorder}" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Zu Beginn wird automatisch auf den Termin gewechselt, am Ende zurück – nur wenn schon ein Timer läuft."/>
+                        <StackPanel x:Name="MeetingsPanel"/>
+                        <TextBlock x:Name="MeetingsEmpty" Text="Noch keine Termine." Style="{StaticResource Text2}" Margin="0,0,0,8"/>
+
+                        <Border x:Name="MeetingEditor" Visibility="Collapsed" BorderBrush="{DynamicResource Bd}" BorderThickness="1"
+                                CornerRadius="8" Padding="12,10" Margin="0,2,0,8">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Bezeichnung (Kommentar)" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="MeetingNameBox" Tag="z. B. Daily"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="von" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="MeetingStartBox" Tag="08:30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="bis" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="MeetingEndBox" Tag="08:45"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Tätigkeit" Style="{StaticResource Small}" Margin="0,10,0,4"/>
+                                <ComboBox x:Name="MeetingActivityBox"/>
+                                <TextBlock Text="Tage" Style="{StaticResource Small}" Margin="0,10,0,6"/>
+                                <WrapPanel x:Name="MeetingDaysPanel"/>
+                                <TextBlock x:Name="MeetingError" Foreground="{DynamicResource Danger}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Übernehmen" Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Click="ApplyMeeting_Click"/>
+                                    <Button Content="Abbrechen" Click="CancelMeeting_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="AddMeetingButton" HorizontalAlignment="Left" Click="AddMeeting_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                <TextBlock Text="Termin"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Auswertung" Style="{StaticResource Text}" FontSize="15" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <Border Style="{StaticResource CardBorder}" Padding="16,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Tagesziel (h)" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="DailyBox" Tag="8"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Wochenziel (h)" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="WeeklyBox" Tag="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="Rundung Export (h)" Style="{StaticResource Small}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="RoundBox" Tag="0,25"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Tätigkeiten (eine pro Zeile, genau wie in der Kapa-Planung)" Style="{StaticResource Small}" Margin="0,12,0,4"/>
+                        <TextBox x:Name="ActivitiesBox" AcceptsReturn="True" TextWrapping="NoWrap" Height="200"
+                                 VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" FontSize="12.5"
+                                 TextChanged="Activities_TextChanged"/>
+                        <TextBlock Text="Projekt- oder Mietvertragsnummer im Kommentar Pflicht bei (z. B. 26-12345, MV-012345)"
+                                   Style="{StaticResource Small}" Margin="0,12,0,4" TextWrapping="Wrap"/>
+                        <Border BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="6" Padding="9,4">
+                            <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="NumberRequiredPanel"/>
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="DataPath" Style="{StaticResource Small}" Margin="2,14,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Bd}" BorderThickness="0,1,0,0" Padding="20,12">
+            <Grid>
+                <TextBlock x:Name="Error" Foreground="{DynamicResource Danger}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,200,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Abbrechen" IsCancel="True" Margin="0,0,8,0" Click="Cancel_Click"/>
+                    <Button Content="Speichern" Style="{StaticResource BtnPrimary}" IsDefault="False" Click="Save_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

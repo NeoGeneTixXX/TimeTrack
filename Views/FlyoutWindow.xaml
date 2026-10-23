@@ -1,0 +1,192 @@
+<Window x:Class="TimeTrack.Views.FlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TimeTrack" Width="372" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Border Margin="10" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Bd}" BorderThickness="1" CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.28" Direction="270"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Kopf -->
+            <Grid x:Name="HeaderRow" Margin="14,10,8,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Image Source="/Assets/TimeTrack-256.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Grid.Column="1" Text="TimeTrack" Style="{StaticResource Text}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" x:Name="DateText" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Button Grid.Column="3" Style="{StaticResource BtnGhost}" ToolTip="Einstellungen" Click="Settings_Click">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Icon}"/>
+                </Button>
+            </Grid>
+
+            <!-- Läuft -->
+            <Border Grid.Row="1" x:Name="RunningCard" Margin="12,0,12,10" Padding="14,12" CornerRadius="8" Background="{DynamicResource AcBg}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="RunningDot" Width="8" Height="8" Fill="{DynamicResource Run}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="RunningSince" Margin="6,0,0,0" FontSize="11.5" Foreground="{DynamicResource AcTx}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="RunningTitle" Margin="0,5,0,0" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AcTx}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="RunningActivity" FontSize="11.5" Foreground="{DynamicResource AcTx}" Opacity="0.85" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="RunningClock" FontFamily="{StaticResource MonoFont}" FontSize="26" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AcTx}" Margin="0,6,0,0"/>
+                    <Grid x:Name="RunningButtons" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                            <Button Click="Switch_Click" ToolTip="Zu einem anderen Auftrag wechseln (nahtlos)">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8AB;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Wechseln"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Style="{StaticResource BtnPrimary}" Click="EndDay_Click" ToolTip="Feierabend – Timer beenden, keine Erinnerungen mehr bis morgen">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE708;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Feierabend"/>
+                                </StackPanel>
+                            </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Kein Timer -->
+            <Border Grid.Row="1" x:Name="IdleCard" Margin="12,0,12,10" Padding="14,12" CornerRadius="8" Background="{DynamicResource WnBg}" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="IdleIcon" Text="&#xEA8F;" Style="{StaticResource Icon}" FontSize="20" Foreground="{DynamicResource Wn}" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="IdleTitle" Text="Kein Timer aktiv" FontWeight="SemiBold" Foreground="{DynamicResource WnTx}"/>
+                        <TextBlock x:Name="IdleText" FontSize="11.5" Foreground="{DynamicResource WnTx}" TextWrapping="Wrap"/>
+                        <Button x:Name="ResumeButton" Style="{StaticResource BtnPrimary}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="Resume_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="ResumeText" MaxWidth="230" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="UndoButton" HorizontalAlignment="Left" Margin="0,8,0,0" Click="Undo_Click"
+                                ToolTip="Versehentlich Feierabend gemacht? Der letzte Auftrag läuft dann lückenlos weiter.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                <TextBlock Text="Feierabend rückgängig"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Neu starten -->
+            <StackPanel Grid.Row="2" x:Name="NewPanel" Margin="12,0,12,6">
+                <TextBox x:Name="SearchBox" Tag="Auftrag / Kommentar suchen oder neu, z. B. MV-012345"
+                         TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"/>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="ActivityBox" ToolTip="Tätigkeit (wie in der Kapa-Planung)" SelectionChanged="ActivityBox_SelectionChanged"/>
+                    <Button Grid.Column="1" Style="{StaticResource BtnPrimary}" Margin="6,0,0,0" Click="StartNew_Click" ToolTip="Neuen Timer starten (Enter)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                            <TextBlock Text="Start"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <TextBlock x:Name="NumberHint" FontSize="11.5" TextWrapping="Wrap" Margin="2,6,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+
+            <!-- Zuletzt -->
+            <TextBlock Grid.Row="3" x:Name="ListHeader" Text="Zuletzt" Style="{StaticResource Small}" Margin="16,6,0,4"/>
+            <ScrollViewer Grid.Row="4" x:Name="ListScroll" MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="TaskList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="row" BorderBrush="{DynamicResource Bd}" BorderThickness="0,1,0,0" Padding="16,7,12,7" Background="Transparent">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource Text}"/>
+                                        <TextBlock Text="{Binding Sub}" Style="{StaticResource Small}"/>
+                                    </StackPanel>
+                                    <Button x:Name="remove" Grid.Column="1" Style="{StaticResource BtnGhost}" Visibility="Hidden" Padding="5,3"
+                                            ToolTip="Aus der Liste entfernen" Click="Remove_Click">
+                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="10"/>
+                                    </Button>
+                                    <TextBlock Grid.Column="2" Text="{Binding Today}" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                               Foreground="{DynamicResource Tx2}" VerticalAlignment="Center" Margin="6,0,10,0"
+                                               ToolTip="Heute erfasst"/>
+                                    <Button x:Name="play" Grid.Column="3" Style="{StaticResource BtnRound}" Content="&#xE768;"
+                                            ToolTip="Timer starten" Click="Play_Click"/>
+                                    <Ellipse x:Name="live" Grid.Column="3" Width="10" Height="10" Fill="{DynamicResource Run}"
+                                             Visibility="Collapsed" Margin="9,0" ToolTip="Läuft gerade"/>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <Trigger SourceName="row" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="row" Property="Background" Value="{DynamicResource Sub}"/>
+                                    <Setter TargetName="remove" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                    <Setter TargetName="play" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="live" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="remove" Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Fuß -->
+            <Border Grid.Row="5" x:Name="Footer" Background="{DynamicResource Sub}" BorderBrush="{DynamicResource Bd}" BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,10,10" Padding="16,10,12,10">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Heute" Style="{StaticResource Text2}"/>
+                        <TextBlock x:Name="TodayText" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource Tx}"/>
+                    </Grid>
+                    <Grid x:Name="ProgressTrack" Height="5" Margin="0,6,0,6">
+                        <Border Background="{DynamicResource Bd}" CornerRadius="3"/>
+                        <Border x:Name="ProgressBar" Background="{DynamicResource Ac}" CornerRadius="3" HorizontalAlignment="Left" Width="0"/>
+                    </Grid>
+                    <Grid>
+                        <TextBlock x:Name="WeekText" Style="{StaticResource Small}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource BtnLink}" HorizontalAlignment="Right" Click="Week_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Wochenübersicht"/>
+                                <TextBlock Text="&#xE72A;" Style="{StaticResource Icon}" FontSize="10" Margin="5,1,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
