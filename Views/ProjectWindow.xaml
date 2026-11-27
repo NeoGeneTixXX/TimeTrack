@@ -1,0 +1,96 @@
+<Window x:Class="TimeTrack.Views.ProjectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TimeTrack – Projektstunden" Width="820" Height="620" MinWidth="560" MinHeight="380"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}" Icon="/Assets/TimeTrack.ico">
+    <Grid Margin="20,16,20,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Kopfzeile -->
+        <Grid Margin="0,0,0,12">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Projektstunden" Style="{StaticResource Text}" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="HeadSub" Style="{StaticResource Small}"/>
+            </StackPanel>
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock x:Name="TotalText" Style="{StaticResource Text}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Right"
+                           FontFamily="{StaticResource MonoFont}"/>
+                <TextBlock x:Name="TotalSub" Style="{StaticResource Small}" HorizontalAlignment="Right"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBox Grid.Row="1" x:Name="SearchBox" Margin="0,0,0,12" Tag="Projektnummer oder Kommentar filtern, z. B. 26-12345"
+                 TextChanged="SearchBox_TextChanged"/>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Background="{DynamicResource Sub}" BorderBrush="{DynamicResource Bd}" BorderThickness="0,0,0,1"
+                        CornerRadius="10,10,0,0" Padding="16,8,16,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="90"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Nummer" Style="{StaticResource Small}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Text="Kommentare · Zeitraum" Style="{StaticResource Small}" FontWeight="SemiBold" Margin="8,0"/>
+                        <TextBlock Grid.Column="2" Text="Diese Woche" Style="{StaticResource Small}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="3" Text="Gesamt" Style="{StaticResource Small}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="EmptyText" Style="{StaticResource Text2}" Margin="16,12,16,16" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        <ItemsControl x:Name="ProjectList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="row" Padding="16,8,16,8" Background="Transparent" BorderBrush="{DynamicResource Bd}" BorderThickness="0,0,0,1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="90"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse x:Name="live" Width="8" Height="8" Fill="{DynamicResource Run}" Margin="0,0,6,0"
+                                                         Visibility="Collapsed" ToolTip="Läuft gerade"/>
+                                                <TextBlock Text="{Binding Number}" Style="{StaticResource Text}" FontWeight="SemiBold"
+                                                           FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Comments}" Style="{StaticResource Text}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Period}" Style="{StaticResource Small}"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Week}" Style="{StaticResource Text2}" FontFamily="{StaticResource MonoFont}"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Hours}" Style="{StaticResource Text}" FontFamily="{StaticResource MonoFont}"
+                                                       FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger SourceName="row" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="row" Property="Background" Value="{DynamicResource Sub}"/>
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                            <Setter TargetName="live" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

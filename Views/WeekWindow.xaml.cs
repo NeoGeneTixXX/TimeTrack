@@ -150,6 +150,8 @@ namespace TimeTrack.Views
             Refresh();
         }
 
+        void Projects_Click(object sender, RoutedEventArgs e) => App.Current.ShowProjects();
+
         void Move(int days)
         {
             (_year, _week) = Tracker.IsoWeekOf(Tracker.WeekStart(_year, _week).AddDays(days));

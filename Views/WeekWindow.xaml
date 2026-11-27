@@ -28,6 +28,13 @@
                     <TextBlock Text="&#xE76C;" Style="{StaticResource Icon}"/>
                 </Button>
                 <Button Content="Diese Woche" Margin="10,0,0,0" VerticalAlignment="Center" Click="ThisWeek_Click"/>
+                <Button Margin="8,0,0,0" VerticalAlignment="Center" Click="Projects_Click"
+                        ToolTip="Alle Stunden auf Projektkonstruktion, je Projektnummer zusammengerechnet">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                        <TextBlock Text="Projektstunden"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
             <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <TextBlock x:Name="TotalText" Style="{StaticResource Text}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Right"

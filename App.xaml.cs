@@ -27,6 +27,7 @@ namespace TimeTrack
         FlyoutWindow? _flyout;
         ReminderWindow? _reminder;
         WeekWindow? _week;
+        ProjectWindow? _projects;
         SettingsWindow? _settings;
         DayCloseWindow? _dayClose;
         MeetingWindow? _meeting;
@@ -93,6 +94,7 @@ namespace TimeTrack
             if (Tracker.NeedsDayClose) ShowDayClose();
             else if (e.Args.Contains("--week")) ShowWeek();
             else if (e.Args.Contains("--settings")) ShowSettings();
+            else if (e.Args.Contains("--projects")) ShowProjects();
             else if (!e.Args.Contains("--tray") || Tracker.Settings.AlwaysOnTop) ShowFlyout();
 
             _updater.BeforeRestart += PrepareExit;
@@ -128,6 +130,7 @@ namespace TimeTrack
             var m = _tray.Menu;
             m.Items.Add("Öffnen", null, (_, _) => ShowFlyout());
             m.Items.Add("Wochenübersicht", null, (_, _) => ShowWeek());
+            m.Items.Add("Projektstunden", null, (_, _) => ShowProjects());
             _endDayItem = new Forms.ToolStripMenuItem("Feierabend", null, (_, _) => Tracker.EndDay());
             m.Items.Add(_endDayItem);
             m.Items.Add(new Forms.ToolStripSeparator());
@@ -222,6 +225,18 @@ namespace TimeTrack
                 _week.Show();
             }
             BringToFront(_week);
+        }
+
+        public void ShowProjects()
+        {
+            HideFlyout();
+            if (_projects == null)
+            {
+                _projects = new ProjectWindow();
+                _projects.Closed += (_, _) => _projects = null;
+                _projects.Show();
+            }
+            BringToFront(_projects);
         }
 
         public void ShowSettings()

@@ -40,10 +40,14 @@ Tray-App zur Zeiterfassung auf Aufträge – Export im Format der Kapa-Planung
 - **Wochenübersicht:** Bearbeiten passt Nachbarn automatisch an (keine Lücken), Löschen fragt, wem die Zeit gehört,
   Nachtragen überschreibt den Zeitraum. Alte Lücken werden gelb markiert und lassen sich mit „Füllen“ schließen.
   „Für Excel kopieren“ → im Blatt „Planung“ in Spalte A der ersten freien Zeile mit Strg+V einfügen.
+- **Projektstunden** (Button in der Wochenübersicht oder Tray-Menü): alle Stunden der Tätigkeiten mit Pflicht-Nummer
+  (Standard „01 Projektkonstruktion“) über den gesamten Zeitraum, je Projekt-/Mietvertragsnummer zusammengerechnet
+  (Pausen abgezogen, ungerundet) – mit Kommentaren, Zeitraum, Stunden dieser Woche und Gesamtsumme, filterbar.
+  Gruppiert wird nach dem Wort im Kommentar mit der Nummer (`26-12345 Treppe` und `26-12345 Änderung` = eine Zeile).
 
 ## Daten
 
-`%APPDATA%\TimeTrack\data.json` (plus `data.json.bak`). Startparameter: `--tray`, `--week`, `--settings`.
+`%APPDATA%\TimeTrack\data.json` (plus `data.json.bak`). Startparameter: `--tray`, `--week`, `--projects`, `--settings`.
 Testmodus: Umgebungsvariable `TIMETRACK_DATA=<Ordner>` – eigener Datenordner, kein Autostart-Eintrag, keine Updates.
 
 ## Installation

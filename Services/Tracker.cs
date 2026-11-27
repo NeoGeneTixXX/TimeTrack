@@ -9,6 +9,10 @@ using TimeTrack.Models;
 
 namespace TimeTrack.Services
 {
+    /// <summary>Gesamtstunden einer Projekt-/Mietvertragsnummer ("" = Einträge ohne Nummer).</summary>
+    public record ProjectSummary(string Number, List<string> Comments, List<string> Activities,
+                                 double Hours, double WeekHours, DateTime First, DateTime Last, bool IsRunning);
+
     /// <summary>
     /// Hält alle Daten, speichert sie als JSON und steuert den (einzigen) laufenden Timer.
     /// Regel: Ab dem ersten Start am Tag läuft immer etwas, bis Feierabend gemacht wird – keine Lücken.
@@ -511,6 +515,42 @@ namespace TimeTrack.Services
         public TimeSpan TaskTotal(TaskItem t, DateTime from, DateTime to) =>
             Data.Entries.Where(e => e.Comment == t.Comment && e.Activity == t.Activity)
                         .Aggregate(TimeSpan.Zero, (acc, e) => acc + Net(e, from, to));
+
+        // ---------- Projektstunden ----------
+
+        /// <summary>Das Wort im Kommentar, das die Projekt-/Mietvertragsnummer enthält (z. B. „26-12345“, „MV-012345“); sonst null.</summary>
+        public static string? ProjectKey(string? comment)
+        {
+            var m = ProjectToken.Match(comment ?? "");
+            return m.Success ? m.Value.Trim(".,;:!?()[]{}\"'„“".ToCharArray()).ToUpperInvariant() : null;
+        }
+
+        static readonly Regex ProjectToken = new(@"\S*\d{4,}\S*");
+
+        /// <summary>Alle Stunden der Tätigkeiten mit Pflicht-Nummer, über den gesamten Zeitraum je Projektnummer summiert.</summary>
+        public List<ProjectSummary> ProjectTotals()
+        {
+            var (y, w) = IsoWeekOf(DateTime.Now);
+            var weekFrom = WeekStart(y, w);
+            var weekTo = weekFrom.AddDays(7);
+            var required = new HashSet<string>(Settings.NumberRequired);
+            return Data.Entries
+                .Where(e => required.Contains(e.Activity))
+                .GroupBy(e => ProjectKey(e.Comment) ?? "")
+                .Select(g => new ProjectSummary(
+                    g.Key,
+                    g.Select(e => e.Comment.Trim()).Where(c => c.Length > 0)
+                     .Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(c => c, StringComparer.CurrentCultureIgnoreCase).ToList(),
+                    g.Select(e => e.Activity).Distinct().OrderBy(a => a, StringComparer.Ordinal).ToList(),
+                    g.Sum(e => Net(e).TotalHours),
+                    g.Sum(e => Net(e, weekFrom, weekTo).TotalHours),
+                    g.Min(e => e.Start),
+                    g.Max(e => e.End ?? DateTime.Now),
+                    g.Any(e => e.IsRunning)))
+                .OrderByDescending(p => p.IsRunning)
+                .ThenByDescending(p => p.Last)
+                .ToList();
+        }
 
         public static DateTime WeekStart(int isoYear, int week) => ISOWeek.ToDateTime(isoYear, week, DayOfWeek.Monday);
 
