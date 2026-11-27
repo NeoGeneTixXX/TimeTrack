@@ -12,7 +12,7 @@
     <RootNamespace>TimeTrack</RootNamespace>
     <!-- Eigene Main (Program.cs): Velopack muss vor WPF starten -->
     <StartupObject>TimeTrack.Program</StartupObject>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>TimeTrack</Product>
     <Description>Zeiterfassung auf Aufträge im Tray</Description>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
